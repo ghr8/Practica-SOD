@@ -1,0 +1,53 @@
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: mongo
+    restart: unless-stopped 
+    ports:
+      - "27018:27017" 
+    volumes:
+      - mongo-data:/data/db
+
+  predict:
+    build: ./predict 
+    image: predict:1.0
+    container_name: predict
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      - PORT=3002
+      - MONGO_URI=mongodb://mongo:27017/predict_db
+    ports:
+      - "3002:3002"
+
+  acquire:
+    build: ./acquire
+    image: acquire:1.0
+    container_name: acquire
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      - PORT=3003
+      - MONGODB_URI=mongodb://mongo:27017/acquire_db
+    ports:
+      - "3003:3003"
+
+  orchestrator:
+    build: ./orchestrator
+    image: orchestrator:1.0
+    container_name: orchestrator
+    restart: unless-stopped
+    depends_on:
+      - acquire
+      - predict
+    environment:
+      - PORT=3000
+      - ACQUIRE_URL=http://acquire:3003
+      - PREDICT_URL=http://predict:3002
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:
