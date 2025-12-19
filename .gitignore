@@ -1,0 +1,9 @@
+# Environment variables
+.env.local
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
